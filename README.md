@@ -23,7 +23,7 @@ Projeto do time **ResenhaAI vs EntrosaGPT** no Hack Brasil 2026, trilha **Pagame
 5. Volte à primeira aba e, em "Enviar proposta à matriz", clique em **Enviar proposta**. A proposta aparece no painel na hora.
 6. No painel, **peça uma pendência** ou **aprove**. Aprovada, a proposta ganha o link do **contrato simulado em PDF**.
 
-Enquanto as premissas da pontuação não forem aprovadas pelo time (`api/premissas.toml`), a consulta avisa isso no passo 3. Um exemplo ilustrativo da tela de resultado fica em https://credfaciil.netlify.app/resultado/?exemplo.
+As premissas da pontuação foram aprovadas pelo time em 28/11 (decisão D-022), então a consulta mostra o resultado completo. Um exemplo ilustrativo da tela de resultado, com dados inventados, fica em https://credfaciil.netlify.app/resultado/?exemplo.
 
 A demo só aceita os CNPJs da lista de demonstração (`fixtures/cnpjs_demo.json`): três comerciantes **fictícios** (mercadinho, salão e loja de material de construção) e quatro estatais grandes, cujos dados públicos servem para mostrar a consulta à fonte. Outro CNPJ recebe um aviso claro.
 
@@ -50,7 +50,7 @@ flowchart LR
 - **Site:** Next.js e TypeScript, exportado como páginas estáticas e publicado no Netlify. Os tipos da API são gerados do contrato (OpenAPI), nunca escritos à mão.
 - **API:** FastAPI (Python), publicada no Render. Contrato em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) e em `api/openapi.json`.
 - **Pontuação** (`api/scoring/`) e **simulador** (`api/recomendacao/`): funções puras, sem rede, banco ou IA. Mesma entrada, mesma saída, com testes para cada regra.
-- **Premissas** (pesos, faixas, limite, antecipação e catálogo de máquinas) ficam em [`api/premissas.toml`](api/premissas.toml), com o motivo de cada número escrito ao lado. Elas só valem depois de aprovadas pelo time.
+- **Premissas** (pesos, faixas, limite, antecipação e catálogo de máquinas) ficam em [`api/premissas.toml`](api/premissas.toml), com o motivo de cada número escrito ao lado. Foram aprovadas pelo time em 28/11 (D-022), e a API se recusa a usá-las se voltarem para `"proposta"`.
 - **Tempo real:** Server-Sent Events. A proposta enviada chega ao painel em dezenas de milissegundos nos nossos testes.
 - **Armazenamento:** em memória, com limites. Propostas somem quando a API reinicia. Para uma demonstração isso basta; um banco de dados é o próximo passo.
 
@@ -117,7 +117,7 @@ Configuração: a API lê do ambiente, não do arquivo `.env`.
 
 No PowerShell: `$env:MODO_DEMO="false"`. No macOS e Linux: `export MODO_DEMO=false`.
 
-A consulta completa só funciona com `status = "aprovada"` em `api/premissas.toml`. Com `"proposta"`, ela responde que aguarda a aprovação das premissas do time.
+A consulta completa usa `api/premissas.toml`, que está com `status = "aprovada"`. Se alguém trocar para `"proposta"`, a API para de calcular e responde que aguarda a aprovação das premissas do time.
 
 ### Site
 
