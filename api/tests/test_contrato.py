@@ -108,7 +108,15 @@ def test_entrada_invalida_usa_formato_de_erro():
     assert erro.erro.codigo == "entrada_invalida"
 
 
-def test_rota_em_construcao_responde_501_no_formato_de_erro():
+def test_rota_em_construcao_responde_501_no_formato_de_erro(monkeypatch):
+    # The query is built now; it still answers 501 while the team premises are not approved.
+    from app import main
+    from scoring.premissas import PremissasPendentes
+
+    def pendentes():
+        raise PremissasPendentes("x")
+
+    monkeypatch.setattr(main, "carregar_premissas", pendentes)
     resposta = cliente.post(
         "/v1/consultas", json={"cnpj": "00000000000191", "perfil_vendas": {"faturamento_mensal": 10000}}
     )
