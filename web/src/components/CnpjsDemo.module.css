@@ -1,0 +1,58 @@
+.lista {
+  border: 2px solid var(--cor-marinho);
+  border-radius: 12px;
+  background: var(--cor-creme);
+}
+
+.lista summary {
+  min-height: 48px;
+  padding: 12px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.conteudo {
+  display: grid;
+  gap: 16px;
+  padding: 0 16px 16px;
+}
+
+.grupo h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.grupo ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opcao {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--cor-marinho);
+  border-radius: 10px;
+  background: var(--cor-branco);
+  color: var(--cor-marinho);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Only on devices with a real pointer: on touch screens hover sticks to the last tapped button. */
+@media (hover: hover) {
+  .opcao:hover {
+    background: var(--cor-celeste);
+  }
+}
+
+.nome {
+  font-weight: 600;
+}
