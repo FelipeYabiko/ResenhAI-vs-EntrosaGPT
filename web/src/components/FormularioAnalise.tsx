@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { consultar } from "@/lib/api";
 import { cnpjValido, mascararCnpj, soDigitos } from "@/lib/cnpj";
+import type { CnpjDemo } from "@/lib/cnpjs-demo";
 import { limparConsulta, salvarConsulta } from "@/lib/consulta-salva";
 import { lerReais } from "@/lib/formato";
 import { mensagemDeFalha } from "@/lib/mensagens";
@@ -16,6 +17,7 @@ import {
   type ErroPerfil,
   type PerfilDigitado,
 } from "@/lib/perfil-vendas";
+import { CnpjsDemo } from "./CnpjsDemo";
 import estilos from "./FormularioAnalise.module.css";
 import { PerfilVendas } from "./PerfilVendas";
 
@@ -40,6 +42,14 @@ export function FormularioAnalise() {
   const [perfil, setPerfil] = useState<PerfilDigitado>(PERFIL_VAZIO);
   const [perfilAberto, setPerfilAberto] = useState(false);
   const [erroPerfil, setErroPerfil] = useState<ErroPerfil | null>(null);
+  const [listaAberta, setListaAberta] = useState(false);
+
+  function escolherCnpj(empresa: CnpjDemo) {
+    setCnpj(mascararCnpj(empresa.cnpj));
+    setErros(({ cnpj: _, ...resto }) => resto);
+    setSituacao({ tipo: "aviso", mensagem: `CNPJ preenchido: ${empresa.nome}. Informe o faturamento e clique em Analisar.` });
+    campoFaturamento.current?.focus();
+  }
 
   function preencherExemplo() {
     setCnpj(EXEMPLO_MERCADINHO.cnpj);
@@ -102,6 +112,7 @@ export function FormularioAnalise() {
     const { codigo, mensagem } = resposta.erro;
     if (codigo === "cnpj_invalido" || codigo === "cnpj_fora_da_demo") {
       setSituacao({ tipo: "ocioso" });
+      if (codigo === "cnpj_fora_da_demo") setListaAberta(true);
       setErros({ cnpj: mensagem });
       return campoCnpj.current?.focus();
     }
@@ -175,6 +186,8 @@ export function FormularioAnalise() {
           {enviando ? "Analisando…" : "Analisar"}
         </button>
       </div>
+
+      <CnpjsDemo aberto={listaAberta} aoAbrir={setListaAberta} aoEscolher={escolherCnpj} />
 
       <PerfilVendas
         idBase={id}
