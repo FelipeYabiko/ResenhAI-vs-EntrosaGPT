@@ -25,7 +25,9 @@ Projeto do time **ResenhaAI vs EntrosaGPT** no Hack Brasil 2026, trilha **Pagame
 
 As premissas da pontuação foram aprovadas pelo time em 28/11 (decisão D-022), então a consulta mostra o resultado completo. Um exemplo ilustrativo da tela de resultado, com dados inventados, fica em https://credfaciil.netlify.app/resultado/?exemplo.
 
-A demo só aceita os CNPJs da lista de demonstração (`fixtures/cnpjs_demo.json`): três comerciantes **fictícios** (mercadinho, salão e loja de material de construção) e quatro estatais grandes, cujos dados públicos servem para mostrar a consulta à fonte. Outro CNPJ recebe um aviso claro.
+A demo só aceita os CNPJs da lista de demonstração (`fixtures/cnpjs_demo.json`): três comerciantes **fictícios** (mercadinho, salão e loja de material de construção) e quatro estatais grandes, cujos dados públicos servem para mostrar a consulta à fonte. A lista aparece no próprio formulário, em **Ver os CNPJs que funcionam na demonstração**, e um toque preenche o campo. Outro CNPJ recebe um aviso claro.
+
+Por que o site público não aceita qualquer CNPJ: a fonte pública permite só 5 consultas por minuto por endereço (e todas as consultas do site saem do mesmo servidor), e muitos CNPJs pequenos são de MEI, cujo cadastro é de uma pessoa. A consulta a qualquer CNPJ existe e funciona: veja [Testar com qualquer CNPJ](#testar-com-qualquer-cnpj).
 
 ## O problema
 
@@ -140,6 +142,23 @@ Abra http://localhost:3000. O site chama a API em `http://localhost:8000`; para 
 | Atualizar os tipos da API depois de mudar o contrato | `npm run tipos` |
 
 Os testes no navegador usam o Playwright. Na primeira vez, instale o navegador com `npx playwright install chromium`.
+
+### Testar com qualquer CNPJ
+
+No seu computador, a API consulta qualquer CNPJ na fonte pública (open.cnpja.com), com a mesma limpeza de dados pessoais da demo.
+
+1. Siga os passos de [API](#api) até ativar o ambiente.
+2. Desligue o modo demo **no mesmo terminal** em que vai subir a API:
+   - PowerShell: `$env:MODO_DEMO="false"`
+   - macOS e Linux: `export MODO_DEMO=false`
+3. Suba a API: `cd api; python -m uvicorn app.main:app --reload`. Em http://localhost:8000/v1/saude deve aparecer `"modo_demo":false`.
+4. Em outro terminal, suba o site como em [Site](#site) e abra http://localhost:3000. Qualquer CNPJ com dígitos válidos passa a ser consultado (ou teste direto pela página http://localhost:8000/docs).
+
+O que esperar:
+- No máximo **5 consultas por minuto**: é o limite da fonte pública. Passou disso, a API responde que a fonte está indisponível. Espere um minuto e tente de novo.
+- Sócios, e-mails, telefones e endereço nunca aparecem. Para MEI, empresário individual e LTDA de um dono só, o nome da empresa também fica escondido.
+- Empresa que não está ativa cai na faixa E, sem limite simulado.
+- Tudo continua sendo **simulação**: a pontuação usa as premissas do time, não um modelo validado com dados reais.
 
 Publicação (Render e Netlify): [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
